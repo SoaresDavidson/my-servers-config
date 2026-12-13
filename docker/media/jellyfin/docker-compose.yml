@@ -36,9 +36,13 @@ services:
     depends_on:
       tailscale-jellyfin:
         condition: service_healthy
-    # GPU Intel para VA-API. Só aparece com o apple_set_os.efi no boot, e o número pode mudar se a NVIDIA for desligada.
+    # GPU Intel para VA-API. Só aparece com o apple_set_os.efi no boot.
+    # O número renderD12x muda conforme a ordem dos drivers (i915/nouveau), então usamos o
+    # caminho by-path (slot PCI fixo da Intel) e expomos sempre como renderD128 no container.
     devices:
-      - /dev/dri/renderD129:/dev/dri/renderD129
+      - source: /dev/dri/by-path/pci-0000:00:02.0-render
+        target: /dev/dri/renderD128
+        permissions: rwm
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
